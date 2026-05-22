@@ -38,6 +38,13 @@ if (!preg_match('/^[a-zA-Z0-9._ -]{1,80}$/', $name) || $name === '.' || $name ==
     exit;
 }
 
+if (!is_writable($path))
+{
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No hay permisos de escritura en esta carpeta']);
+    exit;
+}
+
 $target = rtrim($path, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $name;
 
 if (file_exists($target))
