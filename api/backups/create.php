@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../includes/helpers/backups.php';
 header('Content-Type: application/json');
 
 authenticateSession();
+requirePermission('backups');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST')
 {
