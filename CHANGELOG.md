@@ -14,8 +14,10 @@
 - Serve Bootstrap, Bootstrap Icons, xterm and CodeMirror from `assets/vendor/` and remove the CDN from the CSP.
 - Track active sessions on the server: Settings lists them and can close one or all other sessions; a closed session is rejected on its next request.
 
+
 ### Changed
 
+- Add separate "Iniciar todo" and "Apagar todo" buttons for Apache and MariaDB. Stopping runs MariaDB first and Apache last, detached, because DevPanel is served by that Apache.
 - Split the 1,000-line dashboard `index.php` into `sections/dashboard/*.php` partials; the rendered HTML is unchanged.
 - Document PHP 8.0 as the minimum supported version; CI uses PHP 8.2.
 - Add the MIT license selected by the project owner.

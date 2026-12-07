@@ -1,3 +1,15 @@
+<div class="service-bulk-actions mt-4 d-flex flex-wrap gap-2 align-items-center">
+    <button type="button" class="btn btn-success" id="startAllServices" onclick="controlAllServices('start')">
+        <i class="bi bi-play-fill"></i>
+        Iniciar todo
+    </button>
+    <button type="button" class="btn btn-outline-danger" id="stopAllServices" onclick="controlAllServices('stop')">
+        <i class="bi bi-power"></i>
+        Apagar todo
+    </button>
+    <small class="text-secondary">Apache y MariaDB juntos. Cada servicio sigue teniendo su propio botón.</small>
+</div>
+
 <div class="row g-4 mt-1">
 
     <!-- Apache -->

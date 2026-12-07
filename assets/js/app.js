@@ -272,6 +272,55 @@ function controlService(service, action)
     });
 }
 
+async function controlAllServices(action)
+{
+    const stopping = action === 'stop';
+    const confirmed = await appConfirm(
+        stopping
+            ? 'Se detendrá MariaDB y después Apache. DevPanel se sirve desde Apache, así que dejará de responder y tendrás que volver a iniciar los servicios desde una terminal (sudo /opt/lampp/lampp start).'
+            : 'Se iniciarán Apache y MariaDB si no están ya en marcha.',
+        {
+            title: stopping ? 'Apagar todos los servicios' : 'Iniciar todos los servicios',
+            confirmText: stopping ? 'Apagar todo' : 'Iniciar todo'
+        }
+    );
+
+    if (!confirmed) return;
+
+    const buttons = document.querySelectorAll('#startAllServices, #stopAllServices');
+    buttons.forEach(button => button.disabled = true);
+
+    const formData = new URLSearchParams();
+    formData.append('service', 'all');
+    formData.append('action', action);
+    formData.append('csrf_token', csrfToken);
+
+    try {
+        const response = await fetch('/devpanel/api/service_control.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: formData
+        });
+
+        if (!checkAuth(response)) return;
+
+        const data = await response.json();
+        showToast(data.output || 'Acción completada', data.success === false ? 'danger' : 'success');
+
+        if (data.apache_stopping) {
+            // Apache se apaga en segundos: recargar solo mostraría un error del navegador.
+            return;
+        }
+
+        setTimeout(() => location.reload(), 800);
+    }
+    catch(error) {
+        console.error(error);
+        showToast('Error ejecutando la acción', 'danger');
+        buttons.forEach(button => button.disabled = false);
+    }
+}
+
 function createProject()
 {
     const input = document.getElementById('projectName');

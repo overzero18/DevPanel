@@ -15,6 +15,7 @@ if (!defined('SESSION_TIMEOUT'))
 }
 
 require_once $root . '/includes/helpers/sessions.php';
+require_once $root . '/includes/services.php';
 
 $failures = 0;
 
@@ -69,6 +70,20 @@ if ($db)
     devpanel_test_assert(devpanelStateDeleteToken($id), 'state token delete');
     devpanel_test_assert(devpanelStateFindToken($id) === null, 'state token removed');
 }
+
+$steps = fn (string $action, bool $apache, bool $mysql) => array_map(fn ($s) => $s['service'] . ':' . $s['action'] . ($s['detached'] ? ':detached' : ''), devpanelServiceAllPlan($action, $apache, $mysql));
+devpanel_test_assert($steps('start', false, false) === ['apache:start', 'mysql:start'], 'start all starts Apache then MariaDB');
+devpanel_test_assert($steps('start', true, false) === ['mysql:start'], 'start all skips services already running');
+devpanel_test_assert($steps('start', true, true) === [], 'start all does nothing when everything runs');
+devpanel_test_assert($steps('stop', true, true) === ['mysql:stop', 'apache:stop:detached'], 'stop all stops MariaDB first and Apache last, detached');
+devpanel_test_assert($steps('stop', false, true) === ['mysql:stop'], 'stop all without Apache needs no detached step');
+devpanel_test_assert($steps('stop', false, false) === [], 'stop all does nothing when everything is stopped');
+devpanel_test_assert($steps('restart', true, true) === [], 'only start and stop are valid for all');
+devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'apache', 'start') === "sudo '/opt/lampp/lampp' startapache", 'service command for Apache start');
+devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'mysql', 'stop') === "sudo '/opt/lampp/lampp' stopmysql", 'service command for MariaDB stop');
+$rejected = false;
+try { devpanelServiceCommand('/opt/lampp/lampp', 'apache; rm -rf /', 'start'); } catch (InvalidArgumentException $e) { $rejected = true; }
+devpanel_test_assert($rejected, 'service command rejects unknown services');
 
 if ($db)
 {
