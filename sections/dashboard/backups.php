@@ -38,7 +38,7 @@
 
             <div class="activity-item">
                 <strong>Cron opcional</strong>
-                <small>/opt/lampp/bin/php <?php echo htmlspecialchars(dirname(__DIR__, 2), ENT_QUOTES, 'UTF-8'); ?>/scripts/devpanel-backup-runner.php --due</small>
+                <small><?php echo htmlspecialchars(devpanelStackPhpBinary(), ENT_QUOTES, 'UTF-8'); ?> <?php echo htmlspecialchars(dirname(__DIR__, 2), ENT_QUOTES, 'UTF-8'); ?>/scripts/devpanel-backup-runner.php --due</small>
             </div>
 
             <div class="backup-schedule-panel">

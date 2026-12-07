@@ -210,14 +210,7 @@ function devpanelDetectInsightProject(string $line, array $projects): ?string
     return null;
 }
 
-$hostname = gethostname() ?: '';
-$mysqlDataDir = rtrim(devpanelConfig('MYSQL_DATA_DIR'), DIRECTORY_SEPARATOR);
-$mariaDbLogPath = "$mysqlDataDir/$hostname.err";
-$mariaDbMatches = is_file($mariaDbLogPath) ? [] : glob($mysqlDataDir . '/*.err');
-if (!is_file($mariaDbLogPath) && $mariaDbMatches)
-{
-    $mariaDbLogPath = $mariaDbMatches[0];
-}
+$mariaDbLogPath = devpanelStackMariaDbLogPath();
 $sources = [
     'Apache error' => devpanelConfig('APACHE_ERROR_LOG'),
     'Apache access' => devpanelConfig('APACHE_ACCESS_LOG'),

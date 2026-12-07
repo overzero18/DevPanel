@@ -43,7 +43,7 @@ $items = [
     devpanelPermissionItem('Logs DevPanel', __DIR__ . '/../logs', 'dir', true, 'Permite registrar acciones del panel.'),
     devpanelPermissionItem('Tmp DevPanel', __DIR__ . '/../tmp', 'dir', true, 'Permite generar ZIP temporales.'),
     devpanelPermissionItem('PHP binary', devpanelConfig('PHP_BINARY'), 'file', false, 'Necesario para comandos PHP.'),
-    devpanelPermissionItem('LAMPP', rtrim(devpanelConfig('LAMPP_PATH'), DIRECTORY_SEPARATOR) . '/lampp', 'file', false, 'Necesario para controlar Apache/MariaDB.'),
+    devpanelPermissionItem(devpanelStackControlLabel(), devpanelStackControlBinary(), 'file', false, 'Necesario para controlar Apache/MariaDB.'),
     devpanelPermissionItem('Apache error log', devpanelConfig('APACHE_ERROR_LOG'), 'file', false, 'Necesario para visor de logs.'),
     devpanelPermissionItem('Apache access log', devpanelConfig('APACHE_ACCESS_LOG'), 'file', false, 'Necesario para visor de logs.'),
     devpanelPermissionItem('PHP error log', devpanelConfig('PHP_ERROR_LOG'), 'file', false, 'Necesario para visor de logs.'),

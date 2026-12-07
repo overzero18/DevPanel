@@ -17,6 +17,7 @@ define('LOGIN_ATTEMPT_WINDOW', 900);
 
 require_once __DIR__ . '/helpers/filesystem.php';
 require_once __DIR__ . '/helpers/config.php';
+require_once __DIR__ . '/helpers/stack.php';
 require_once __DIR__ . '/helpers/users.php';
 require_once __DIR__ . '/helpers/state.php';
 require_once __DIR__ . '/helpers/sessions.php';
@@ -577,7 +578,9 @@ function getAllowedTerminalCommands()
 {
     require_once __DIR__ . '/helpers/config.php';
 
-    $phpBinary = devpanelConfig('PHP_BINARY', '/opt/lampp/bin/php');
+    require_once __DIR__ . '/helpers/stack.php';
+
+    $phpBinary = devpanelStackPhpBinary();
     $projectPath = realpath(__DIR__ . '/..') ?: dirname(__DIR__);
     $safeGitDirectory = escapeshellarg($projectPath);
 

@@ -23,14 +23,7 @@ $project = trim((string) ($_GET['project'] ?? ''));
 
 $lineLimit = max(25, min(500, $lineLimit));
 
-$hostname = gethostname() ?: '';
-$mysqlDataDir = rtrim(devpanelConfig('MYSQL_DATA_DIR'), DIRECTORY_SEPARATOR);
-$mariaDbLogPath = "$mysqlDataDir/$hostname.err";
-$mariaDbMatches = is_file($mariaDbLogPath) ? [] : glob($mysqlDataDir . '/*.err');
-if (!is_file($mariaDbLogPath) && $mariaDbMatches)
-{
-    $mariaDbLogPath = $mariaDbMatches[0];
-}
+$mariaDbLogPath = devpanelStackMariaDbLogPath();
 $logs = [
     'apache_error' => [
         'label' => 'Apache error',

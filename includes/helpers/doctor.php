@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/stack.php';
 require_once __DIR__ . '/backups.php';
 
 function devpanelDoctorCommand(array $command): array
@@ -46,8 +47,8 @@ function devpanelDoctorChecks(): array
     $projectDir = dirname(__DIR__, 2);
     $configFile = $projectDir . '/config.php';
     $htdocsPath = devpanelConfig('HTDOCS_PATH', '/opt/lampp/htdocs');
-    $lamppPath = rtrim(devpanelConfig('LAMPP_PATH', '/opt/lampp'), DIRECTORY_SEPARATOR);
-    $phpBinary = devpanelConfig('PHP_BINARY', '/opt/lampp/bin/php');
+    $phpBinary = devpanelStackPhpBinary();
+    $webUser = devpanelStackWebUser();
     $docker = devpanelDoctorCommand(['sh', '-lc', 'command -v docker']);
     $dockerDaemon = $docker['ok']
         ? devpanelDoctorCommand(['docker', 'ps'])
@@ -84,8 +85,8 @@ function devpanelDoctorChecks(): array
         devpanelDoctorItem('logs escribible', is_writable($projectDir . '/logs'), $projectDir . '/logs'),
         devpanelDoctorItem('tmp escribible', is_writable($projectDir . '/tmp'), $projectDir . '/tmp'),
         devpanelDoctorItem('Directorio de backups privado', $backupDirPrivate, $backupDirPrivate ? $backupDir : 'Crea el directorio fuera de htdocs con permisos 700 o 770.', $backupDirPrivate ? 'ok' : 'warning'),
-        devpanelDoctorItem('LAMPP', is_file($lamppPath . '/lampp'), $lamppPath . '/lampp'),
-        devpanelDoctorItem('PHP XAMPP', is_file($phpBinary), $phpBinary),
+        devpanelDoctorItem(devpanelStackControlLabel(), is_file(devpanelStackControlBinary()), devpanelStackControlBinary()),
+        devpanelDoctorItem('PHP (' . devpanelStackLabel() . ')', is_file($phpBinary), $phpBinary),
         devpanelDoctorItem('Git', $gitVersion['ok'], $gitVersion['output']),
         devpanelDoctorItem('Git limpio', $gitStatus['ok'] && trim($gitStatus['output']) === '', trim($gitStatus['output']) === '' ? 'Sin cambios pendientes' : 'Hay cambios locales; no actualices ni hagas rollback hasta revisarlos.', trim($gitStatus['output']) === '' ? 'ok' : 'warning'),
         devpanelDoctorItem('Git fileMode', $fileModeSeverity === 'ok', $fileModeDetail, $fileModeSeverity),
@@ -113,13 +114,13 @@ function devpanelDoctorChecks(): array
             'info' => count($info),
         ],
         'commands' => [
-            'Permisos base' => 'APACHE_USER=daemon ./scripts/fix-local-permissions.sh',
-            'Permisos htdocs' => 'FIX_HTDOCS=1 APACHE_USER=daemon ./scripts/fix-local-permissions.sh',
-            'Permisos Docker' => 'FIX_DOCKER=1 APACHE_USER=daemon ./scripts/fix-local-permissions.sh',
+            'Permisos base' => "APACHE_USER=$webUser ./scripts/fix-local-permissions.sh",
+            'Permisos htdocs' => "FIX_HTDOCS=1 APACHE_USER=$webUser ./scripts/fix-local-permissions.sh",
+            'Permisos Docker' => "FIX_DOCKER=1 APACHE_USER=$webUser ./scripts/fix-local-permissions.sh",
             'Git fileMode' => 'git config core.fileMode false',
             'Doctor CLI' => './scripts/devpanel-doctor.sh',
             'Instalar QR 2FA' => 'sudo apt install qrencode',
-            'Lint PHP' => "find . -name '*.php' -print0 | xargs -0 -n1 /opt/lampp/bin/php -l",
+            'Lint PHP' => "find . -name '*.php' -print0 | xargs -0 -n1 $phpBinary -l",
         ]
     ];
 }

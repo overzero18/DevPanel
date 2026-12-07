@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET')
     echo json_encode([
         'success' => true,
         'schedules' => $schedules,
-        'runner' => '/opt/lampp/bin/php ' . dirname(__DIR__, 2) . '/scripts/devpanel-backup-runner.php --due',
+        'runner' => devpanelStackPhpBinary() . ' ' . dirname(__DIR__, 2) . '/scripts/devpanel-backup-runner.php --due',
     ]);
     exit;
 }

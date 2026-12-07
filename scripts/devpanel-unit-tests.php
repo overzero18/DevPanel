@@ -16,6 +16,7 @@ if (!defined('SESSION_TIMEOUT'))
 
 require_once $root . '/includes/helpers/sessions.php';
 require_once $root . '/includes/services.php';
+require_once $root . '/includes/helpers/stack.php';
 require_once $root . '/includes/helpers/time.php';
 
 $failures = 0;
@@ -81,10 +82,18 @@ devpanel_test_assert(devpanelLogLineIsRecent('[01-Jun-2026 13:31:09 Europe/Berli
 devpanel_test_assert(devpanelLogLineIsRecent('[06-Dec-2026 13:31:09 Europe/Berlin] PHP Warning: x', 7, $logNow) === true, 'recent log lines are inside the window');
 devpanel_test_assert(devpanelLogLineIsRecent('línea sin fecha', 7, $logNow) === true, 'undated lines are kept');
 
-devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'apache', 'start') === "sudo '/opt/lampp/lampp' startapache", 'service command for Apache start');
-devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'mysql', 'stop') === "sudo '/opt/lampp/lampp' stopmysql", 'service command for MariaDB stop');
+devpanel_test_assert(devpanelStackMode() === 'xampp', 'default stack is XAMPP');
+devpanel_test_assert(devpanelServiceCommand('apache', 'start') === "sudo '/opt/lampp/lampp' startapache", 'service command for Apache start');
+devpanel_test_assert(devpanelServiceCommand('mysql', 'stop') === "sudo '/opt/lampp/lampp' stopmysql", 'service command for MariaDB stop');
+devpanel_test_assert(devpanelStackPhpBinary() === '/opt/lampp/bin/php', 'XAMPP PHP binary by default');
+devpanel_test_assert(devpanelStackWebUser() === 'daemon', 'XAMPP web user is daemon');
+$systemProfile = shell_exec('DEVPANEL_STACK=system ' . escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg(
+    'require ' . var_export($root . '/includes/helpers/stack.php', true) . ';'
+    . 'echo implode("|", [devpanelStackMode(), devpanelStackWebUser(), devpanelStackMysqlBinary(), devpanelStackMysqldumpBinary(), devpanelStackBackupDir(), devpanelStackServiceCommand("apache", "restart"), devpanelStackServiceCommand("mysql", "start")]);'
+));
+devpanel_test_assert($systemProfile === "system|www-data|/usr/bin/mariadb|/usr/bin/mariadb-dump|/var/lib/devpanel/backups|sudo -n '/usr/bin/systemctl' restart apache2|sudo -n '/usr/bin/systemctl' start mariadb", 'system stack profile uses apt binaries and systemctl');
 $rejected = false;
-try { devpanelServiceCommand('/opt/lampp/lampp', 'apache; rm -rf /', 'start'); } catch (InvalidArgumentException $e) { $rejected = true; }
+try { devpanelServiceCommand('apache; rm -rf /', 'start'); } catch (InvalidArgumentException $e) { $rejected = true; }
 devpanel_test_assert($rejected, 'service command rejects unknown services');
 
 if ($db)

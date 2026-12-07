@@ -35,11 +35,9 @@ if (!validateService($service) || !validateAction($action))
     exit;
 }
 
-$lamppBinary = rtrim(devpanelConfig('LAMPP_PATH'), DIRECTORY_SEPARATOR) . '/lampp';
-
 require_once __DIR__ . '/../includes/services.php';
 
-$command = devpanelServiceCommand($lamppBinary, $service, $action);
+$command = devpanelServiceCommand($service, $action);
 $result = runControlledCommand($command);
 
 logAction('service_control', "$service $action");

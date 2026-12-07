@@ -25,7 +25,9 @@ if (!devpanelValidateDatabaseName($name) || in_array($name, devpanelSystemDataba
     exit;
 }
 
-$dumpBinary = rtrim(devpanelConfig('LAMPP_PATH', '/opt/lampp'), DIRECTORY_SEPARATOR) . '/bin/mysqldump';
+require_once __DIR__ . '/../../includes/helpers/stack.php';
+
+$dumpBinary = devpanelStackMysqldumpBinary();
 
 if (!is_executable($dumpBinary))
 {

@@ -12,8 +12,9 @@ function devpanelBackupsDir(): string
         return $backupDir;
     }
 
-    $lamppPath = rtrim((string) devpanelConfig('LAMPP_PATH', dirname(__DIR__, 4)), DIRECTORY_SEPARATOR);
-    $backupDir = $lamppPath . '/var/backups/devpanel';
+    require_once __DIR__ . '/stack.php';
+
+    $backupDir = devpanelStackBackupDir();
 
     if (!is_dir($backupDir))
     {

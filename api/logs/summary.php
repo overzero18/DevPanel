@@ -139,23 +139,7 @@ function devpanelSummaryShouldIgnore(string $line): bool
     return false;
 }
 
-function devpanelMariaDbLogPath(string $mysqlDataDir, string $hostname): string
-{
-    $preferred = "$mysqlDataDir/$hostname.err";
-
-    if (is_file($preferred))
-    {
-        return $preferred;
-    }
-
-    $matches = glob($mysqlDataDir . '/*.err');
-
-    return $matches ? $matches[0] : $preferred;
-}
-
-$hostname = gethostname() ?: '';
-$mysqlDataDir = rtrim(devpanelConfig('MYSQL_DATA_DIR'), DIRECTORY_SEPARATOR);
-$mariaDbLogPath = devpanelMariaDbLogPath($mysqlDataDir, $hostname);
+$mariaDbLogPath = devpanelStackMariaDbLogPath();
 $sources = [
     'security' => [
         'label' => 'Seguridad',

@@ -56,7 +56,9 @@ if ($_FILES['sql_file']['size'] > 50 * 1024 * 1024)
     exit;
 }
 
-$mysqlBinary = rtrim(devpanelConfig('LAMPP_PATH', '/opt/lampp'), DIRECTORY_SEPARATOR) . '/bin/mysql';
+require_once __DIR__ . '/../../includes/helpers/stack.php';
+
+$mysqlBinary = devpanelStackMysqlBinary();
 
 if (!is_executable($mysqlBinary))
 {

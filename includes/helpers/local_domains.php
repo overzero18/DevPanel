@@ -1,6 +1,9 @@
 <?php
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/stack.php';
+
+const DEVPANEL_APPLY_DOMAIN_HELPER = '/usr/local/sbin/devpanel-apply-domain';
 
 function devpanelDomainsFile(): string
 {
@@ -102,7 +105,9 @@ function devpanelUpsertDomain(string $domain, string $path): ?array
         'snippet' => $snippetPath,
         'url' => 'http://' . $domain,
         'created_at' => date('Y-m-d H:i:s'),
-        'commands' => [
+        'commands' => devpanelStackIsSystem() ? [
+            'apply' => 'sudo ' . DEVPANEL_APPLY_DOMAIN_HELPER . ' ' . escapeshellarg($domain) . ' ' . escapeshellarg($realPath),
+        ] : [
             'hosts' => "echo '127.0.0.1 $domain' | sudo tee -a /etc/hosts",
             'vhost' => "sudo cp '$snippetPath' '/opt/lampp/etc/extra/devpanel-$domain.conf'",
             'include' => "echo 'Include etc/extra/devpanel-$domain.conf' | sudo tee -a /opt/lampp/etc/httpd.conf",
@@ -138,10 +143,16 @@ function devpanelApplyDomain(string $domain): array
         return ['success' => false, 'message' => 'Dominio no encontrado'];
     }
 
+    if (devpanelStackIsSystem())
+    {
+        // Como root solo corre un script validado; DevPanel no entrega ficheros de configuración.
+        $commands = [['sudo', '-n', DEVPANEL_APPLY_DOMAIN_HELPER, $domain, (string) ($item['path'] ?? '')]];
+    }
+
     $snippetPath = $item['snippet'] ?? '';
     $targetConf = "/opt/lampp/etc/extra/devpanel-$domain.conf";
     $includeLine = "Include etc/extra/devpanel-$domain.conf";
-    $commands = [
+    $commands = $commands ?? [
         ['sudo', '-n', 'sh', '-c', "grep -q '127.0.0.1 $domain' /etc/hosts || echo '127.0.0.1 $domain' >> /etc/hosts"],
         ['sudo', '-n', 'cp', $snippetPath, $targetConf],
         ['sudo', '-n', 'sh', '-c', "grep -q 'devpanel-$domain.conf' /opt/lampp/etc/httpd.conf || echo '$includeLine' >> /opt/lampp/etc/httpd.conf"],
