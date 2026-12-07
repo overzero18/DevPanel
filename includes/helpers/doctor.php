@@ -31,7 +31,7 @@ function devpanelDoctorCommand(array $command): array
     ];
 }
 
-function devpanelDoctorItem(string $label, bool $ok, string $detail = '', string $severity = null): array
+function devpanelDoctorItem(string $label, bool $ok, string $detail = '', ?string $severity = null): array
 {
     return [
         'label' => $label,

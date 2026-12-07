@@ -101,7 +101,7 @@ function devpanelPublicUsers(): array
     return $users;
 }
 
-function devpanelUserProjectAccess(string $username = null): array
+function devpanelUserProjectAccess(?string $username = null): array
 {
     $username = $username ?: getCurrentUserName();
     $projectAccess = devpanelConfig('DEVPANEL_PROJECT_ACCESS', []);
@@ -110,7 +110,7 @@ function devpanelUserProjectAccess(string $username = null): array
     return $projectAccess[$username] ?? ['*'];
 }
 
-function devpanelUserCanAccessProject(string $projectName, string $path = '', string $username = null): bool
+function devpanelUserCanAccessProject(string $projectName, string $path = '', ?string $username = null): bool
 {
     if (!function_exists('getCurrentUserRole') || !function_exists('getCurrentUserName'))
     {
