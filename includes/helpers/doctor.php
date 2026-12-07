@@ -96,7 +96,9 @@ function devpanelDoctorChecks(): array
         devpanelDoctorItem('Apache error log', is_readable(devpanelConfig('APACHE_ERROR_LOG')), devpanelConfig('APACHE_ERROR_LOG')),
         devpanelDoctorItem('Apache access log', is_readable(devpanelConfig('APACHE_ACCESS_LOG')), devpanelConfig('APACHE_ACCESS_LOG')),
         devpanelDoctorItem('PHP error log', is_readable(devpanelConfig('PHP_ERROR_LOG')), devpanelConfig('PHP_ERROR_LOG')),
-        devpanelDoctorItem('MySQL data dir', is_readable(devpanelConfig('MYSQL_DATA_DIR')), devpanelConfig('MYSQL_DATA_DIR')),
+        devpanelStackIsSystem()
+            ? devpanelDoctorItem('Log de MariaDB', is_readable(devpanelStackMariaDbLogPath()), devpanelStackMariaDbLogPath())
+            : devpanelDoctorItem('MySQL data dir', is_readable(devpanelConfig('MYSQL_DATA_DIR')), devpanelConfig('MYSQL_DATA_DIR')),
         devpanelDoctorItem('Backup reciente', $backupSeverity === 'ok', $backupDetail, $backupSeverity),
         devpanelDoctorItem('Marketplace de plugins', true, 'Las instalaciones externas están desactivadas hasta disponer de fuentes revisadas e inmutables.', 'info'),
     ];

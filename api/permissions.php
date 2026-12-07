@@ -47,7 +47,9 @@ $items = [
     devpanelPermissionItem('Apache error log', devpanelConfig('APACHE_ERROR_LOG'), 'file', false, 'Necesario para visor de logs.'),
     devpanelPermissionItem('Apache access log', devpanelConfig('APACHE_ACCESS_LOG'), 'file', false, 'Necesario para visor de logs.'),
     devpanelPermissionItem('PHP error log', devpanelConfig('PHP_ERROR_LOG'), 'file', false, 'Necesario para visor de logs.'),
-    devpanelPermissionItem('MySQL data dir', devpanelConfig('MYSQL_DATA_DIR'), 'dir', false, 'Necesario para detectar logs MariaDB.')
+    devpanelStackIsSystem()
+        ? devpanelPermissionItem('MariaDB error log', devpanelStackMariaDbLogPath(), 'file', false, 'Necesario para el visor de logs de MariaDB.')
+        : devpanelPermissionItem('MySQL data dir', devpanelConfig('MYSQL_DATA_DIR'), 'dir', false, 'Necesario para detectar logs MariaDB.')
 ];
 
 $failed = array_values(array_filter($items, static fn ($item) => !$item['ok']));
