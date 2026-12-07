@@ -8,7 +8,6 @@
 - Validate plugin identifiers before composing install or uninstall paths to prevent path traversal.
 - Require CSRF validation for marketplace, updater and logout operations.
 - Protect first-run setup with a session-bound CSRF token and make it return 404 after completion.
-
 - Hide the 2FA secret and QR after the 10-minute setup window that follows enabling 2FA; disable and re-enable to see them again.
 - Serialize login/endpoint rate limiting with a file lock so concurrent requests cannot exceed the limit.
 - Add HSTS (HTTPS only) and Permissions-Policy headers; drop the obsolete X-XSS-Protection header.
@@ -17,6 +16,7 @@
 
 ### Changed
 
+- Split the 1,000-line dashboard `index.php` into `sections/dashboard/*.php` partials; the rendered HTML is unchanged.
 - Document PHP 8.0 as the minimum supported version; CI uses PHP 8.2.
 - Add the MIT license selected by the project owner.
 
