@@ -1,10 +1,9 @@
 #!/bin/bash
 # Aplica un dominio local *.test en la pila del sistema (Apache de apt).
 #
-# Se instala en /usr/local/sbin/devpanel-apply-domain y se permite a www-data
-# por sudoers (ver scripts/devpanel-install-system-stack.sh). Como se ejecuta
-# como root, NO acepta ficheros ni texto libre de DevPanel: valida el dominio y
-# la ruta y genera el VirtualHost con una plantilla fija.
+# Se instala en /usr/local/sbin/devpanel-apply-domain (ver
+# scripts/devpanel-install-system-stack.sh) y lo ejecutas tú con sudo. Valida el
+# dominio y la ruta y genera el VirtualHost con una plantilla fija.
 #
 # Uso: devpanel-apply-domain <dominio.test> <ruta-del-proyecto>
 set -euo pipefail

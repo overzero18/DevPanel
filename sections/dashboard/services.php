@@ -13,6 +13,7 @@
                 <?php echo $apacheRunning ? 'Servicio activo' : 'Servicio detenido'; ?>
             </p>
 
+            <?php if (devpanelStackPanelCanControlServices()): ?>
             <button
                 type="button"
                 class="btn btn-devpanel w-100"
@@ -24,6 +25,9 @@
                 <?php echo $apacheRunning ? 'Detener' : 'Iniciar'; ?>
 
             </button>
+            <?php else: ?>
+                <small class="text-secondary">Se controla desde el lanzador DevPanel.</small>
+            <?php endif; ?>
 
         </div>
 
@@ -42,6 +46,7 @@
                 <?php echo $mariadbRunning ? 'Base de datos activa' : 'Base de datos detenida'; ?>
             </p>
 
+            <?php if (devpanelStackPanelCanControlServices()): ?>
             <button
                 type="button"
                 class="btn btn-devpanel w-100"
@@ -53,6 +58,9 @@
                 <?php echo $mariadbRunning ? 'Detener' : 'Iniciar'; ?>
 
             </button>
+            <?php else: ?>
+                <small class="text-secondary">Se controla desde el lanzador DevPanel.</small>
+            <?php endif; ?>
 
         </div>
 

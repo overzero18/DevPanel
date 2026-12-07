@@ -59,6 +59,19 @@ function devpanelStackControlBinary(): string
         : rtrim((string) devpanelConfig('LAMPP_PATH', '/opt/lampp'), DIRECTORY_SEPARATOR) . '/lampp';
 }
 
+/**
+ * ¿Puede el panel arrancar o parar servicios por sí mismo?
+ *
+ * Con XAMPP sí (sudo para el usuario daemon). Con la pila del sistema no: el
+ * servicio de Apache de Ubuntu esconde sudo a PHP a propósito, y abrirlo
+ * debilitaría su endurecimiento, así que el control se hace desde un terminal
+ * o el lanzador de escritorio.
+ */
+function devpanelStackPanelCanControlServices(): bool
+{
+    return !devpanelStackIsSystem();
+}
+
 function devpanelStackControlLabel(): string
 {
     return devpanelStackIsSystem() ? 'systemctl' : 'LAMPP';
@@ -103,9 +116,10 @@ function devpanelStackServiceCommand(string $service, string $action): string
 
     if (devpanelStackIsSystem())
     {
+        // Solo para mostrarlo al usuario: en esta pila DevPanel no ejecuta sudo.
         $unit = $service === 'apache' ? 'apache2' : 'mariadb';
 
-        return 'sudo -n ' . escapeshellarg(devpanelStackControlBinary()) . ' ' . $action . ' ' . $unit;
+        return 'sudo ' . escapeshellarg(devpanelStackControlBinary()) . ' ' . $action . ' ' . $unit;
     }
 
     // lampp usa startapache, stopmysql, restartapache...

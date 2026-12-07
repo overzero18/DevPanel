@@ -145,14 +145,18 @@ function devpanelApplyDomain(string $domain): array
 
     if (devpanelStackIsSystem())
     {
-        // Como root solo corre un script validado; DevPanel no entrega ficheros de configuración.
-        $commands = [['sudo', '-n', DEVPANEL_APPLY_DOMAIN_HELPER, $domain, (string) ($item['path'] ?? '')]];
+        // El panel no usa sudo en esta pila: se entrega el comando para ejecutarlo a mano.
+        return [
+            'success' => false,
+            'message' => 'En la pila del sistema el dominio se aplica a mano: ejecuta el comando mostrado en un terminal.',
+            'domain' => $item,
+        ];
     }
 
     $snippetPath = $item['snippet'] ?? '';
     $targetConf = "/opt/lampp/etc/extra/devpanel-$domain.conf";
     $includeLine = "Include etc/extra/devpanel-$domain.conf";
-    $commands = $commands ?? [
+    $commands = [
         ['sudo', '-n', 'sh', '-c', "grep -q '127.0.0.1 $domain' /etc/hosts || echo '127.0.0.1 $domain' >> /etc/hosts"],
         ['sudo', '-n', 'cp', $snippetPath, $targetConf],
         ['sudo', '-n', 'sh', '-c', "grep -q 'devpanel-$domain.conf' /opt/lampp/etc/httpd.conf || echo '$includeLine' >> /opt/lampp/etc/httpd.conf"],

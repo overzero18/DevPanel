@@ -37,6 +37,16 @@ if (!validateService($service) || !validateAction($action))
 
 require_once __DIR__ . '/../includes/services.php';
 
+if (!devpanelStackPanelCanControlServices())
+{
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'output' => 'En la pila del sistema los servicios no se controlan desde el panel. Usa el lanzador DevPanel o ejecuta: ' . devpanelServiceCommand($service, $action),
+    ]);
+    exit;
+}
+
 $command = devpanelServiceCommand($service, $action);
 $result = runControlledCommand($command);
 
