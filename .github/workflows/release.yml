@@ -13,7 +13,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build archive
         run: |
@@ -21,7 +21,7 @@ jobs:
           cp "tmp/releases/devpanel-${GITHUB_REF_NAME}.zip" "devpanel-${GITHUB_REF_NAME}.zip"
 
       - name: Create GitHub release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: devpanel-${{ github.ref_name }}.zip
           generate_release_notes: true
