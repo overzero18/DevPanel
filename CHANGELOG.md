@@ -16,6 +16,7 @@
 
 ### Changed
 
+- Support the system Apache/PHP/MariaDB stack (`'STACK' => 'system'`) next to XAMPP: service, log, backup and database-binary paths follow the profile. In that stack the panel does not use `sudo` (Ubuntu's apache2 unit hides it from PHP on purpose); it shows the command to run instead. New `scripts/devpanel-apply-domain.sh` (validated, run by you with sudo) and `scripts/devpanel-install-system-stack.sh`.
 - PHP 8.5 compatibility: explicit nullable parameter types (no more implicit-nullable deprecations). Verified with the unit tests and the full API smoke on PHP 8.5.4.
 - Update vendored front-end libraries: Bootstrap 5.3.9, Bootstrap Icons 1.13.2, CodeMirror 5.65.21 and @xterm/xterm 5.5.0 (the old `xterm` package is deprecated).
 - Log summary and insights only count lines from the last 7 days, so old errors no longer keep the dashboard red. The full log viewer still shows everything.

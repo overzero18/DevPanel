@@ -340,3 +340,28 @@ No hay una licencia pública definida todavía. No redistribuyas ni reutilices e
 ---
 
 **¡Disfruta DevPanel!** 🎉
+
+## Pila del sistema (Apache, PHP y MariaDB de apt)
+
+DevPanel funciona con XAMPP (por defecto) o con la pila del sistema. XAMPP para
+Linux no ha pasado de PHP 8.2.12 (2023); la pila de Ubuntu recibe parches de
+seguridad.
+
+1. Instala los paquetes (ejemplo para Ubuntu 26.04):
+   `sudo apt install apache2 libapache2-mod-php8.5 php8.5-cli php8.5-mysql php8.5-mbstring php8.5-xml php8.5-curl php8.5-zip php8.5-gd php8.5-sqlite3 php8.5-intl mariadb-server`
+2. Pon DevPanel en `/var/www/html/devpanel` (propietario tu usuario, grupo `www-data`,
+   `config.php` con modo `660`).
+3. En `config.php`: `'STACK' => 'system'`, `'HTDOCS_PATH' => '/var/www/html'`,
+   `'PHP_BINARY' => '/usr/bin/php'`, los logs de `/var/log/apache2` y
+   `/var/log/php`, `'MYSQL_HOST' => 'localhost'` (socket Unix) y
+   `'MYSQL_ERROR_LOG' => '/var/log/mysql/error.log'`.
+4. `sudo ./scripts/devpanel-install-system-stack.sh` instala el ayudante de dominios
+   y crea `/var/lib/devpanel/backups`.
+5. Recomendado: `skip-networking` en MariaDB (solo socket) y un usuario de base de
+   datos propio para DevPanel en lugar de `root`.
+
+En esta pila el panel **no** arranca ni para servicios ni aplica dominios con `sudo`:
+el servicio de Apache de Ubuntu esconde `sudo` a PHP a propósito y DevPanel respeta
+ese endurecimiento. Muestra el comando para ejecutarlo en un terminal
+(`sudo systemctl restart apache2`, `sudo devpanel-apply-domain dominio.test /ruta`).
+Para lanzar la pila desde el escritorio puedes usar un script con `systemctl`.
