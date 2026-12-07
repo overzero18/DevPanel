@@ -24,6 +24,7 @@ if (!validateCsrfToken())
 
 $enabled = ($_POST['enabled'] ?? '0') === '1';
 $secret = trim((string) devpanelConfig('DEVPANEL_2FA_SECRET', ''));
+$wasEnabled = (bool) devpanelConfig('DEVPANEL_2FA_ENABLED', false);
 
 if ($enabled && $secret === '')
 {
@@ -43,6 +44,15 @@ if (!devpanelWriteSecurityConfig([
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'No se pudo guardar 2FA']);
     exit;
+}
+
+if ($enabled && !$wasEnabled)
+{
+    devpanel2faOpenSetup();
+}
+elseif (!$enabled)
+{
+    unset($_SESSION['devpanel_2fa_setup_until']);
 }
 
 logAction('two_factor_update', $enabled ? 'enabled' : 'disabled');

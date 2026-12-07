@@ -9,19 +9,19 @@
     <title>DevPanel</title>
 
     <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/devpanel/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        href="/devpanel/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
 
     <!-- xterm -->
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/xterm/css/xterm.css">
+        href="/devpanel/assets/vendor/xterm/css/xterm.css">
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.css">
+        href="/devpanel/assets/vendor/codemirror/lib/codemirror.css">
     <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/theme/material-darker.css">
+        href="/devpanel/assets/vendor/codemirror/theme/material-darker.css">
 
     <?php
     $devpanelAssetVersion = static function (string $path): string {

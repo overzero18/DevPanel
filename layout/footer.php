@@ -3,17 +3,17 @@
 </div>
 
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xterm/lib/xterm.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/xml/xml.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/javascript/javascript.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/css/css.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/htmlmixed/htmlmixed.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/php/php.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closetag.js"></script>
+<script src="/devpanel/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/devpanel/assets/vendor/xterm/lib/xterm.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/lib/codemirror.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/xml/xml.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/javascript/javascript.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/css/css.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/htmlmixed/htmlmixed.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/clike/clike.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/mode/php/php.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/addon/edit/matchbrackets.js"></script>
+<script src="/devpanel/assets/vendor/codemirror/addon/edit/closetag.js"></script>
 
 <!-- JS personalizado -->
 <?php

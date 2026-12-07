@@ -81,8 +81,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?php echo htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8'); ?>">
     <title>Cambiar Contraseña - DevPanel</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="/devpanel/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/devpanel/assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/devpanel/assets/css/style.css">
     <?php
     @include_once __DIR__ . '/includes/helpers/theme.php';
@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST')
         <?php endif; ?>
     </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/devpanel/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="/devpanel/assets/js/app.js"></script>
 </body>
 </html>

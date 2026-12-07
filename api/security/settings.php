@@ -22,7 +22,7 @@ echo json_encode([
     'two_factor' => [
         'enabled' => (bool) devpanelConfig('DEVPANEL_2FA_ENABLED', false),
         'configured' => $secret !== '',
-        'secret' => $secret,
+        'secret' => devpanel2faSetupOpen() ? $secret : '',
         'issuer' => 'DevPanel',
         'account' => getCurrentUserName(),
     ],

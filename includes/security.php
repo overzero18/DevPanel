@@ -24,9 +24,25 @@ function setSecurityHeaders()
 {
     header('X-Frame-Options: DENY');
     header('X-Content-Type-Options: nosniff');
-    header('X-XSS-Protection: 1; mode=block');
-    header('Content-Security-Policy: default-src \'self\'; script-src \'self\' \'unsafe-inline\' cdn.jsdelivr.net; style-src \'self\' \'unsafe-inline\' cdn.jsdelivr.net;');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    {
+        header('Strict-Transport-Security: max-age=31536000');
+    }
+
+    header('Content-Security-Policy: default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\';');
     header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
+function devpanel2faOpenSetup()
+{
+    $_SESSION['devpanel_2fa_setup_until'] = time() + 600;
+}
+
+function devpanel2faSetupOpen()
+{
+    return (int) ($_SESSION['devpanel_2fa_setup_until'] ?? 0) > time();
 }
 
 function authenticateSession()
@@ -156,24 +172,30 @@ function checkEndpointRateLimit($action, $limit = 10, $window = 60)
     $rateFile = RATE_LIMIT_DIR . '/' . hash('sha256', $safeKey) . '.json';
     $attempts = ['count' => 0, 'first_attempt' => time()];
     $usePersistentStorage = is_dir(RATE_LIMIT_DIR) || mkdir(RATE_LIMIT_DIR, 0755, true);
+    $handle = $usePersistentStorage ? @fopen($rateFile, 'c+') : false;
 
-    if ($usePersistentStorage && file_exists($rateFile))
+    // El bloqueo cubre lectura, comprobación y escritura: sin él, peticiones
+    // simultáneas leen el mismo contador y se saltan el límite.
+    if ($handle !== false && !flock($handle, LOCK_EX))
     {
-        $stored = json_decode(file_get_contents($rateFile), true);
+        fclose($handle);
+        $handle = false;
+    }
+
+    $sessionKey = 'api_rate_' . $safeKey;
+
+    if ($handle !== false)
+    {
+        $stored = json_decode((string) stream_get_contents($handle), true);
 
         if (is_array($stored))
         {
             $attempts = array_merge($attempts, $stored);
         }
     }
-    elseif (!$usePersistentStorage)
+    elseif (isset($_SESSION[$sessionKey]) && is_array($_SESSION[$sessionKey]))
     {
-        $sessionKey = 'api_rate_' . $safeKey;
-
-        if (isset($_SESSION[$sessionKey]) && is_array($_SESSION[$sessionKey]))
-        {
-            $attempts = array_merge($attempts, $_SESSION[$sessionKey]);
-        }
+        $attempts = array_merge($attempts, $_SESSION[$sessionKey]);
     }
 
     if (time() - $attempts['first_attempt'] > $window)
@@ -181,21 +203,37 @@ function checkEndpointRateLimit($action, $limit = 10, $window = 60)
         $attempts = ['count' => 0, 'first_attempt' => time()];
     }
 
-    if ($attempts['count'] >= $limit)
+    $blocked = $attempts['count'] >= $limit;
+
+    if (!$blocked)
+    {
+        $attempts['count']++;
+
+        if ($handle !== false)
+        {
+            ftruncate($handle, 0);
+            rewind($handle);
+            fwrite($handle, json_encode($attempts));
+            fflush($handle);
+        }
+        else
+        {
+            $_SESSION[$sessionKey] = $attempts;
+        }
+    }
+
+    if ($handle !== false)
+    {
+        flock($handle, LOCK_UN);
+        fclose($handle);
+    }
+
+    if ($blocked)
     {
         http_response_code(429);
         echo json_encode(['success' => false, 'message' => 'Rate limit exceeded. Try again later.']);
         exit;
     }
-
-    $attempts['count']++;
-
-    if ($usePersistentStorage && file_put_contents($rateFile, json_encode($attempts), LOCK_EX) !== false)
-    {
-        return;
-    }
-
-    $_SESSION['api_rate_' . $safeKey] = $attempts;
 }
 
 function recordLoginAttempt($success = false)
