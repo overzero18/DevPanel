@@ -58,6 +58,16 @@ function devpanelStateDb(): ?SQLite3
         completed_at TEXT
     )');
 
+    $db->exec('CREATE TABLE IF NOT EXISTS user_sessions (
+        sid_hash TEXT PRIMARY KEY,
+        username TEXT NOT NULL,
+        ip TEXT,
+        user_agent TEXT,
+        created_at INTEGER NOT NULL,
+        last_seen_at INTEGER NOT NULL,
+        revoked_at INTEGER
+    )');
+
     return $db;
 }
 

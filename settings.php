@@ -329,6 +329,17 @@ $runtimeSettings = devpanelConfig();
             </div>
 
             <div class="database-users mt-4">
+                <div class="section-title-row">
+                    <h5 class="mb-3">Sesiones activas</h5>
+                    <button type="button" class="btn btn-sm btn-outline-warning" onclick="revokeOtherSessions()">
+                        <i class="bi bi-box-arrow-right"></i>
+                        Cerrar las demás sesiones
+                    </button>
+                </div>
+                <div id="sessionList"></div>
+            </div>
+
+            <div class="database-users mt-4">
                 <h5 class="mb-3">API tokens</h5>
                 <div class="database-toolbar">
                     <input type="text" id="apiTokenName" class="form-control" placeholder="nombre del token">

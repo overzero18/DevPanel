@@ -872,6 +872,7 @@ async function loadSecuritySettings()
 
         renderTwoFactor(data.two_factor || {});
         renderApiTokens(data.api_tokens || []);
+        loadSessions();
     }
     catch(error) {
         console.error(error);
@@ -1363,4 +1364,121 @@ async function loadCiHealth()
         console.error(error);
         localContainer.innerHTML = '<div class="file-manager-empty">Error cargando CI Health.</div>';
     }
+}
+
+
+// ===== SESIONES ACTIVAS =====
+async function loadSessions()
+{
+    const container = document.getElementById('sessionList');
+
+    if (!container) return;
+
+    try {
+        const response = await fetch('/devpanel/api/sessions/list.php');
+
+        if (!checkAuth(response)) return;
+
+        const data = await response.json();
+
+        if (data.success) renderSessions(data.sessions || []);
+    }
+    catch(error) {
+        console.error(error);
+    }
+}
+
+function renderSessions(sessions)
+{
+    const container = document.getElementById('sessionList');
+
+    container.innerHTML = '';
+
+    if (!sessions.length) {
+        const empty = document.createElement('div');
+        empty.className = 'file-manager-empty';
+        empty.textContent = 'Sin sesiones registradas.';
+        container.appendChild(empty);
+        return;
+    }
+
+    sessions.forEach(session => {
+        const row = document.createElement('div');
+        row.className = 'database-row';
+
+        const info = document.createElement('div');
+        info.className = 'database-info';
+        const icon = document.createElement('i');
+        icon.className = session.current ? 'bi bi-laptop text-success' : 'bi bi-display';
+        const text = document.createElement('div');
+        const name = document.createElement('strong');
+        name.textContent = `${session.username} · ${session.ip}${session.current ? ' · esta sesión' : ''}`;
+        const meta = document.createElement('small');
+        meta.textContent = `${session.user_agent || 'navegador desconocido'} · inicio ${session.created_at} · última actividad ${session.last_seen_at}`;
+        text.appendChild(name);
+        text.appendChild(meta);
+        info.appendChild(icon);
+        info.appendChild(text);
+        row.appendChild(info);
+
+        if (!session.current) {
+            const actions = document.createElement('div');
+            actions.className = 'database-actions';
+            const close = document.createElement('button');
+            close.type = 'button';
+            close.className = 'btn btn-sm btn-outline-danger';
+            close.textContent = 'Cerrar';
+            close.addEventListener('click', () => revokeSession(session.id));
+            actions.appendChild(close);
+            row.appendChild(actions);
+        }
+
+        container.appendChild(row);
+    });
+}
+
+async function postSessionRevoke(params)
+{
+    const formData = new URLSearchParams(params);
+    formData.append('csrf_token', getSystemCsrfToken());
+
+    try {
+        const response = await fetch('/devpanel/api/sessions/revoke.php', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: formData
+        });
+
+        if (!checkAuth(response)) return;
+
+        const data = await response.json();
+        showToast(data.message || 'Sesiones actualizadas', data.success ? 'success' : 'danger');
+        loadSessions();
+    }
+    catch(error) {
+        console.error(error);
+        showToast('Error cerrando la sesión', 'danger');
+    }
+}
+
+async function revokeSession(id)
+{
+    const confirmed = await appConfirm('Se cerrará esa sesión en su próxima petición.', {
+        title: 'Cerrar sesión',
+        confirmText: 'Cerrar sesión',
+        danger: true
+    });
+
+    if (confirmed) postSessionRevoke({id});
+}
+
+async function revokeOtherSessions()
+{
+    const confirmed = await appConfirm('Se cerrarán todas las sesiones salvo esta.', {
+        title: 'Cerrar las demás sesiones',
+        confirmText: 'Cerrar todas',
+        danger: true
+    });
+
+    if (confirmed) postSessionRevoke({scope: 'others'});
 }

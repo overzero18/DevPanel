@@ -12,6 +12,13 @@ if (!isset($_SESSION[SESSION_TOKEN_KEY]))
     exit;
 }
 
+if (!devpanelSessionTouch())
+{
+    unset($_SESSION[SESSION_TOKEN_KEY]);
+    header('Location: login.html');
+    exit;
+}
+
 $csrfToken = generateCsrfToken();
 
 $apacheRunning = isApacheRunning();

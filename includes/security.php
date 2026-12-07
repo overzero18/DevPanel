@@ -19,6 +19,7 @@ require_once __DIR__ . '/helpers/filesystem.php';
 require_once __DIR__ . '/helpers/config.php';
 require_once __DIR__ . '/helpers/users.php';
 require_once __DIR__ . '/helpers/state.php';
+require_once __DIR__ . '/helpers/sessions.php';
 
 function setSecurityHeaders()
 {
@@ -66,6 +67,14 @@ function authenticateSession()
         unset($_SESSION[SESSION_TOKEN_KEY]);
         http_response_code(401);
         echo json_encode(['success' => false, 'message' => 'Session expired']);
+        exit;
+    }
+
+    if (!devpanelSessionTouch())
+    {
+        unset($_SESSION[SESSION_TOKEN_KEY]);
+        http_response_code(401);
+        echo json_encode(['success' => false, 'message' => 'Session revoked']);
         exit;
     }
 
@@ -338,6 +347,7 @@ function finishLogin(string $username, string $role): bool
     $_SESSION['auth_time'] = time();
     $_SESSION['user_name'] = $username;
     $_SESSION['user_role'] = $role;
+    devpanelSessionRegister($username);
     generateCsrfToken();
     recordLoginAttempt(true);
     logAction('login_success', 'User logged in');
@@ -414,6 +424,7 @@ function login($password)
 function logout()
 {
     logAction('logout', 'User logged out');
+    devpanelSessionRelease();
     unset($_SESSION[SESSION_TOKEN_KEY]);
     clearCsrfToken();
     session_destroy();

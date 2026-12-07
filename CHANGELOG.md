@@ -13,6 +13,7 @@
 - Serialize login/endpoint rate limiting with a file lock so concurrent requests cannot exceed the limit.
 - Add HSTS (HTTPS only) and Permissions-Policy headers; drop the obsolete X-XSS-Protection header.
 - Serve Bootstrap, Bootstrap Icons, xterm and CodeMirror from `assets/vendor/` and remove the CDN from the CSP.
+- Track active sessions on the server: Settings lists them and can close one or all other sessions; a closed session is rejected on its next request.
 
 ### Changed
 
