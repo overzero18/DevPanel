@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../../includes/security.php';
 require_once __DIR__ . '/../../includes/helpers/config.php';
+require_once __DIR__ . '/../../includes/helpers/time.php';
 
 header('Content-Type: application/json');
 
@@ -194,7 +195,7 @@ foreach ($sources as $key => $source)
 
     foreach (array_reverse(devpanelSummaryTail($source['path'])) as $line)
     {
-        if (devpanelSummaryShouldIgnore($line))
+        if (devpanelSummaryShouldIgnore($line) || !devpanelLogLineIsRecent($line))
         {
             continue;
         }

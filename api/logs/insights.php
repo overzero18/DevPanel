@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../../includes/security.php';
 require_once __DIR__ . '/../../includes/helpers/config.php';
+require_once __DIR__ . '/../../includes/helpers/time.php';
 require_once __DIR__ . '/../../includes/projects.php';
 
 header('Content-Type: application/json');
@@ -263,7 +264,7 @@ foreach ($sources as $label => $file)
         $lower = strtolower($line);
         $severity = 'info';
 
-        if (devpanelShouldIgnoreInsight($line))
+        if (devpanelShouldIgnoreInsight($line) || !devpanelLogLineIsRecent($line))
         {
             continue;
         }

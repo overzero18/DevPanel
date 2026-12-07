@@ -16,7 +16,11 @@
 
 ### Changed
 
-- Add separate "Iniciar todo" and "Apagar todo" buttons for Apache and MariaDB. Stopping runs MariaDB first and Apache last, detached, because DevPanel is served by that Apache.
+- Update vendored front-end libraries: Bootstrap 5.3.9, Bootstrap Icons 1.13.2, CodeMirror 5.65.21 and @xterm/xterm 5.5.0 (the old `xterm` package is deprecated).
+- Log summary and insights only count lines from the last 7 days, so old errors no longer keep the dashboard red. The full log viewer still shows everything.
+- SQLite state: wait up to 5 s for a lock instead of failing with "database is locked", and refresh a session's last activity at most once a minute.
+- Confirmation dialogs honour `danger` (red confirm button); centre the notification dismiss icon; wrap long host names.
+
 - Split the 1,000-line dashboard `index.php` into `sections/dashboard/*.php` partials; the rendered HTML is unchanged.
 - Document PHP 8.0 as the minimum supported version; CI uses PHP 8.2.
 - Add the MIT license selected by the project owner.

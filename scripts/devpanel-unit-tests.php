@@ -16,6 +16,7 @@ if (!defined('SESSION_TIMEOUT'))
 
 require_once $root . '/includes/helpers/sessions.php';
 require_once $root . '/includes/services.php';
+require_once $root . '/includes/helpers/time.php';
 
 $failures = 0;
 
@@ -71,14 +72,15 @@ if ($db)
     devpanel_test_assert(devpanelStateFindToken($id) === null, 'state token removed');
 }
 
-$steps = fn (string $action, bool $apache, bool $mysql) => array_map(fn ($s) => $s['service'] . ':' . $s['action'] . ($s['detached'] ? ':detached' : ''), devpanelServiceAllPlan($action, $apache, $mysql));
-devpanel_test_assert($steps('start', false, false) === ['apache:start', 'mysql:start'], 'start all starts Apache then MariaDB');
-devpanel_test_assert($steps('start', true, false) === ['mysql:start'], 'start all skips services already running');
-devpanel_test_assert($steps('start', true, true) === [], 'start all does nothing when everything runs');
-devpanel_test_assert($steps('stop', true, true) === ['mysql:stop', 'apache:stop:detached'], 'stop all stops MariaDB first and Apache last, detached');
-devpanel_test_assert($steps('stop', false, true) === ['mysql:stop'], 'stop all without Apache needs no detached step');
-devpanel_test_assert($steps('stop', false, false) === [], 'stop all does nothing when everything is stopped');
-devpanel_test_assert($steps('restart', true, true) === [], 'only start and stop are valid for all');
+$logNow = strtotime('2026-12-07 12:00:00');
+devpanel_test_assert(devpanelLogLineTimestamp('[Sun Dec 06 23:53:14.687286 2026] [authz_core:error] x') === strtotime('2026-12-06 23:53:14'), 'Apache log timestamp is parsed');
+devpanel_test_assert(devpanelLogLineTimestamp('[07-Dec-2026 11:34:53 Europe/Berlin] PHP Warning: x') === strtotime('07-Dec-2026 11:34:53'), 'PHP log timestamp is parsed');
+devpanel_test_assert(devpanelLogLineTimestamp('[2026-12-07 11:37:38] [127.0.0.1] [admin:admin] [login_success]') === strtotime('2026-12-07 11:37:38'), 'DevPanel action log timestamp is parsed');
+devpanel_test_assert(devpanelLogLineTimestamp('sin fecha al principio') === null, 'lines without a timestamp return null');
+devpanel_test_assert(devpanelLogLineIsRecent('[01-Jun-2026 13:31:09 Europe/Berlin] PHP Fatal error: x', 7, $logNow) === false, 'old log lines are outside the window');
+devpanel_test_assert(devpanelLogLineIsRecent('[06-Dec-2026 13:31:09 Europe/Berlin] PHP Warning: x', 7, $logNow) === true, 'recent log lines are inside the window');
+devpanel_test_assert(devpanelLogLineIsRecent('línea sin fecha', 7, $logNow) === true, 'undated lines are kept');
+
 devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'apache', 'start') === "sudo '/opt/lampp/lampp' startapache", 'service command for Apache start');
 devpanel_test_assert(devpanelServiceCommand('/opt/lampp/lampp', 'mysql', 'stop') === "sudo '/opt/lampp/lampp' stopmysql", 'service command for MariaDB stop');
 $rejected = false;

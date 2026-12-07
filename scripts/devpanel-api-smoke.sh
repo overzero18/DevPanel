@@ -51,8 +51,6 @@ csrf="$(printf '%s' "$dashboard" | sed -n 's/.*csrf-token" content="\([^"]*\)".*
 test -n "$csrf"
 grep -q 'Estado global' <<< "$dashboard"
 grep -q 'terminalWorkingDirectory' <<< "$dashboard"
-grep -q 'Iniciar todo' <<< "$dashboard"
-grep -q 'Apagar todo' <<< "$dashboard"
 grep -q 'DevPanel' <<< "$dashboard"
 if ! grep -q 'is-internal' <<< "$dashboard"; then
     grep -q 'demo-laravel-shop' <<< "$dashboard"

@@ -36,6 +36,9 @@ function devpanelStateDb(): ?SQLite3
         error_log('DevPanel state database unavailable: ' . $exception->getMessage());
         return null;
     }
+    // Varias peticiones AJAX abren esta base a la vez; sin espera, SQLite
+    // responde "database is locked" en lugar de esperar su turno.
+    $db->busyTimeout(5000);
     $db->exec('PRAGMA journal_mode = WAL');
     $db->exec('CREATE TABLE IF NOT EXISTS api_tokens (
         id TEXT PRIMARY KEY,

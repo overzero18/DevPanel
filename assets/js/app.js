@@ -132,6 +132,7 @@ function openAppDialog(options)
         message.textContent = options.message || '';
         confirm.textContent = options.confirmText || 'Aceptar';
         cancel.textContent = options.cancelText || 'Cancelar';
+        confirm.className = options.danger ? 'btn btn-danger' : 'btn btn-devpanel';
         input.hidden = options.type !== 'prompt';
         input.value = options.defaultValue || '';
         input.placeholder = options.placeholder || '';
@@ -175,7 +176,8 @@ function appConfirm(message, options = {})
         title: options.title || 'Confirmar acción',
         message,
         confirmText: options.confirmText || 'Aceptar',
-        cancelText: options.cancelText || 'Cancelar'
+        cancelText: options.cancelText || 'Cancelar',
+        danger: Boolean(options.danger)
     });
 }
 
@@ -270,55 +272,6 @@ function controlService(service, action)
             location.reload();
         }
     });
-}
-
-async function controlAllServices(action)
-{
-    const stopping = action === 'stop';
-    const confirmed = await appConfirm(
-        stopping
-            ? 'Se detendrá MariaDB y después Apache. DevPanel se sirve desde Apache, así que dejará de responder y tendrás que volver a iniciar los servicios desde una terminal (sudo /opt/lampp/lampp start).'
-            : 'Se iniciarán Apache y MariaDB si no están ya en marcha.',
-        {
-            title: stopping ? 'Apagar todos los servicios' : 'Iniciar todos los servicios',
-            confirmText: stopping ? 'Apagar todo' : 'Iniciar todo'
-        }
-    );
-
-    if (!confirmed) return;
-
-    const buttons = document.querySelectorAll('#startAllServices, #stopAllServices');
-    buttons.forEach(button => button.disabled = true);
-
-    const formData = new URLSearchParams();
-    formData.append('service', 'all');
-    formData.append('action', action);
-    formData.append('csrf_token', csrfToken);
-
-    try {
-        const response = await fetch('/devpanel/api/service_control.php', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-            body: formData
-        });
-
-        if (!checkAuth(response)) return;
-
-        const data = await response.json();
-        showToast(data.output || 'Acción completada', data.success === false ? 'danger' : 'success');
-
-        if (data.apache_stopping) {
-            // Apache se apaga en segundos: recargar solo mostraría un error del navegador.
-            return;
-        }
-
-        setTimeout(() => location.reload(), 800);
-    }
-    catch(error) {
-        console.error(error);
-        showToast('Error ejecutando la acción', 'danger');
-        buttons.forEach(button => button.disabled = false);
-    }
 }
 
 function createProject()

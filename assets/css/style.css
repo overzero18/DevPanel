@@ -451,9 +451,9 @@ body.density-compact .activity-item {
 }
 
 .hostname-value {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: clamp(1.1rem, 1.5vw, 1.6rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
 }
 
 .metric-detail {
@@ -1098,6 +1098,11 @@ body.density-compact .activity-item {
 }
 
 .notification-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
     width: 30px;
     height: 30px;
     border: 1px solid var(--border-color);

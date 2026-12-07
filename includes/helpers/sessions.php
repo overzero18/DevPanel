@@ -52,7 +52,7 @@ function devpanelSessionTouch(): bool
     }
 
     $hash = devpanelSessionHash();
-    $statement = $db->prepare('SELECT revoked_at FROM user_sessions WHERE sid_hash = :sid');
+    $statement = $db->prepare('SELECT revoked_at, last_seen_at FROM user_sessions WHERE sid_hash = :sid');
     $statement->bindValue(':sid', $hash, SQLITE3_TEXT);
     $row = $statement->execute()->fetchArray(SQLITE3_ASSOC);
 
@@ -65,6 +65,13 @@ function devpanelSessionTouch(): bool
     if ($row['revoked_at'] !== null)
     {
         return false;
+    }
+
+    // Una escritura por petición bloquearía la base sin necesidad: basta con
+    // refrescar la última actividad una vez por minuto.
+    if (time() - (int) $row['last_seen_at'] < 60)
+    {
+        return true;
     }
 
     $update = $db->prepare('UPDATE user_sessions SET last_seen_at = :now WHERE sid_hash = :sid');

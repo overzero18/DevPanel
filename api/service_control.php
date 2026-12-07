@@ -28,9 +28,7 @@ if (!validateCsrfToken())
 $service = $_POST['service'] ?? '';
 $action = $_POST['action'] ?? '';
 
-$isAll = $service === 'all';
-
-if ($isAll ? !in_array($action, ['start', 'stop'], true) : (!validateService($service) || !validateAction($action)))
+if (!validateService($service) || !validateAction($action))
 {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Parámetros inválidos']);
@@ -40,69 +38,6 @@ if ($isAll ? !in_array($action, ['start', 'stop'], true) : (!validateService($se
 $lamppBinary = rtrim(devpanelConfig('LAMPP_PATH'), DIRECTORY_SEPARATOR) . '/lampp';
 
 require_once __DIR__ . '/../includes/services.php';
-
-if ($isAll)
-{
-    $steps = devpanelServiceAllPlan($action, isApacheRunning(), isMariaDBRunning());
-    $results = [];
-    $failed = false;
-    $apacheStopping = false;
-
-    foreach ($steps as $step)
-    {
-        $command = devpanelServiceCommand($lamppBinary, $step['service'], $step['action']);
-
-        if ($step['detached'])
-        {
-            $ok = devpanelRunDetached($command, 2);
-            $apacheStopping = $ok;
-            $results[] = ['service' => $step['service'], 'action' => $step['action'], 'success' => $ok, 'scheduled' => true];
-            $failed = $failed || !$ok;
-            continue;
-        }
-
-        $result = runControlledCommand($command);
-        $results[] = ['service' => $step['service'], 'action' => $step['action'], 'success' => $result['exit_code'] === 0, 'output' => $result['output']];
-
-        if ($result['exit_code'] !== 0)
-        {
-            $failed = true;
-            break;
-        }
-    }
-
-    logAction('service_control', 'all ' . $action . ' (' . count($steps) . ' steps' . ($failed ? ', failed' : '') . ')');
-
-    if (!$steps)
-    {
-        $message = $action === 'start' ? 'Todos los servicios ya estaban iniciados' : 'Todos los servicios ya estaban detenidos';
-    }
-    elseif ($failed)
-    {
-        $message = 'No se pudo completar la acción en todos los servicios';
-    }
-    elseif ($apacheStopping)
-    {
-        $message = 'MariaDB detenida. Apache se detendrá en unos segundos y DevPanel dejará de responder.';
-    }
-    else
-    {
-        $message = $action === 'start' ? 'Servicios iniciados' : 'Servicios detenidos';
-    }
-
-    if ($failed)
-    {
-        http_response_code(500);
-    }
-
-    echo json_encode([
-        'success' => !$failed,
-        'output' => $message,
-        'results' => $results,
-        'apache_stopping' => $apacheStopping,
-    ]);
-    exit;
-}
 
 $command = devpanelServiceCommand($lamppBinary, $service, $action);
 $result = runControlledCommand($command);
