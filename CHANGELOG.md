@@ -14,7 +14,6 @@
 - Serve Bootstrap, Bootstrap Icons, xterm and CodeMirror from `assets/vendor/` and remove the CDN from the CSP.
 - Track active sessions on the server: Settings lists them and can close one or all other sessions; a closed session is rejected on its next request.
 
-
 ### Changed
 
 - Add separate "Iniciar todo" and "Apagar todo" buttons for Apache and MariaDB. Stopping runs MariaDB first and Apache last, detached, because DevPanel is served by that Apache.
