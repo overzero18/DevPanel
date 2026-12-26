@@ -1,5 +1,17 @@
 <?php
 
+// Once a password exists, the diagnostics are only for signed-in users.
+$config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
+if (!empty($config['DEVPANEL_PASSWORD']))
+{
+    require_once __DIR__ . '/includes/security.php';
+    if (!isset($_SESSION[SESSION_TOKEN_KEY]))
+    {
+        header('Location: login.html');
+        exit;
+    }
+}
+
 require_once __DIR__ . '/includes/helpers/doctor.php';
 
 $doctor = devpanelDoctorChecks();

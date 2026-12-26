@@ -127,4 +127,15 @@ if ($db)
     $cleanup->execute();
 }
 
+require_once $root . '/includes/helpers/filesystem.php';
+
+foreach (['a.php', 'a.PHP7', 'a.pht', 'a.phtm', 'a.php.txt', 'a.php. ', '.htaccess', '.HTACCESS', '.user.ini'] as $name)
+{
+    devpanel_test_assert(devpanelIsBlockedUpload($name), "upload blocks $name");
+}
+foreach (['notas.txt', 'foto.jpg', 'app.js', 'phpinfo.md', 'config.ini'] as $name)
+{
+    devpanel_test_assert(!devpanelIsBlockedUpload($name), "upload allows $name");
+}
+
 exit($failures > 0 ? 1 : 0);

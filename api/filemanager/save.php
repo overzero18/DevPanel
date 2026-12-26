@@ -45,6 +45,13 @@ if (!str_starts_with($mime, 'text/') && !in_array($extension, $editableExtension
     exit;
 }
 
+if (getCurrentUserRole() !== 'admin' && devpanelIsServerConfigName(basename($realPath)))
+{
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Solo un administrador puede cambiar la configuración del servidor']);
+    exit;
+}
+
 if (!is_writable($realPath))
 {
     http_response_code(403);

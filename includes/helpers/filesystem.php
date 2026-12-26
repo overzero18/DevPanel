@@ -124,3 +124,31 @@ if (!function_exists('formatearTamanoArchivo')) {
         return round($size, $unitIndex === 0 ? 0 : 1) . ' ' . $units[$unitIndex];
     }
 }
+
+// Apache reads these per folder: they can turn any file into executable code.
+if (!function_exists('devpanelIsServerConfigName')) {
+    function devpanelIsServerConfigName(string $name): bool
+    {
+        $name = rtrim(strtolower($name), ' .');
+
+        return str_starts_with($name, '.ht') || $name === '.user.ini';
+    }
+}
+
+// Every dot segment counts: some Apache setups run `file.php.txt`.
+if (!function_exists('devpanelIsBlockedUpload')) {
+    function devpanelIsBlockedUpload(string $name): bool
+    {
+        if (devpanelIsServerConfigName($name)) {
+            return true;
+        }
+
+        foreach (array_slice(explode('.', rtrim(strtolower($name), ' .')), 1) as $part) {
+            if (preg_match('/^(php\d*|phtml?|pht|phar|phps|cgi|pl|py|sh)$/', trim($part))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+}

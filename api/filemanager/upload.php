@@ -48,8 +48,6 @@ if (!is_writable($path))
 }
 
 $originalName = basename($_FILES['file']['name']);
-$extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-$blockedExtensions = ['php', 'php3', 'php4', 'php5', 'phtml', 'phar', 'cgi', 'pl', 'py', 'sh'];
 
 if (!preg_match('/^[a-zA-Z0-9._ -]{1,160}$/', $originalName) || $originalName === '.' || $originalName === '..')
 {
@@ -58,7 +56,7 @@ if (!preg_match('/^[a-zA-Z0-9._ -]{1,160}$/', $originalName) || $originalName ==
     exit;
 }
 
-if (in_array($extension, $blockedExtensions, true))
+if (devpanelIsBlockedUpload($originalName))
 {
     http_response_code(400);
     echo json_encode(['success' => false, 'message' => 'Tipo de archivo no permitido']);

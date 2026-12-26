@@ -41,6 +41,13 @@ if (!preg_match('/^[a-zA-Z0-9._ -]{1,160}$/', $name) || $name === '.' || $name =
     exit;
 }
 
+if (getCurrentUserRole() !== 'admin' && devpanelIsServerConfigName($name))
+{
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Solo un administrador puede cambiar la configuración del servidor']);
+    exit;
+}
+
 $realPath = realpath($path);
 $parent = dirname($realPath);
 $target = $parent . DIRECTORY_SEPARATOR . $name;
