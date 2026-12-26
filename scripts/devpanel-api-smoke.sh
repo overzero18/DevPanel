@@ -55,7 +55,10 @@ grep -q 'DevPanel' <<< "$dashboard"
 if ! grep -q 'is-internal' <<< "$dashboard"; then
     grep -q 'demo-laravel-shop' <<< "$dashboard"
 fi
-install_page="$(curl -s "$BASE_URL/install.php")"
+# Con contraseña configurada, el instalador solo se muestra con sesión.
+anonymous_install_code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/install.php")"
+test "$anonymous_install_code" = "302"
+install_page="$(curl -s -b "$COOKIE_FILE" "$BASE_URL/install.php")"
 expect_contains "$install_page" 'Instalación guiada'
 ci_page="$(curl -s -b "$COOKIE_FILE" "$BASE_URL/ci.php")"
 expect_contains "$ci_page" 'CI Health'

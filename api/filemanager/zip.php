@@ -93,6 +93,12 @@ function addPathToFileManagerZip(ZipArchive $zip, string $path, string $basePath
         }
 
         $child = $path . DIRECTORY_SEPARATOR . $item;
+
+        // A link could point outside the allowed folders.
+        if (is_link($child))
+        {
+            continue;
+        }
         $relative = ltrim(substr($child, strlen($basePath)), DIRECTORY_SEPARATOR);
 
         if (is_dir($child))

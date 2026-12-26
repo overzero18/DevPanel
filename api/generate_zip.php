@@ -84,7 +84,7 @@ $directories = new RecursiveIteratorIterator(
 
 foreach ($directories as $dir)
 {
-    if ($dir->isDir())
+    if ($dir->isDir() && !$dir->isLink())
     {
         $dirPath = $dir->getRealPath();
         $relativePath = substr($dirPath, strlen($path) + 1);
@@ -102,7 +102,8 @@ foreach ($directories as $dir)
 
 foreach ($files as $file)
 {
-    if (!$file->isDir())
+    // Links are skipped: they could point outside the project.
+    if (!$file->isDir() && !$file->isLink())
     {
         $filePath = $file->getRealPath();
 

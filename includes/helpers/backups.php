@@ -326,7 +326,7 @@ function devpanelCreateProjectBackup(string $path): ?array
 
     foreach ($iterator as $file)
     {
-        if ($file->isFile())
+        if ($file->isFile() && !$file->isLink())
         {
             $relativePath = substr($file->getPathname(), $baseLength);
             $filename = $file->getFilename();

@@ -477,8 +477,11 @@ function currentUserCan($permission)
     }
 
     $config = require AUTH_PASSWORD_FILE;
-    $roles = $config['DEVPANEL_ROLES'] ?? ['admin' => ['*']];
-    $permissions = $roles[getCurrentUserRole()] ?? ['*'];
+    require_once __DIR__ . '/helpers/users.php';
+    $role = getCurrentUserRole();
+    $roles = $config['DEVPANEL_ROLES'] ?? devpanelDefaultRoles();
+    // An unknown role gets nothing; only the administrator is assumed to have all.
+    $permissions = $roles[$role] ?? ($role === 'admin' ? ['*'] : []);
     $parents = function_exists('devpanelPermissionParents') ? devpanelPermissionParents() : [];
 
     if (in_array('*', $permissions, true))

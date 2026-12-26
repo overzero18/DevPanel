@@ -33,7 +33,9 @@ if (!$path || !file_exists($path) || !validatePath($path))
     exit;
 }
 
-$realPath = realpath($path);
+// Deleting a link removes the link, never what it points to.
+$link = rtrim($path, '/');
+$realPath = is_link($link) && validatePath(dirname($link)) ? $link : realpath($path);
 
 if ($realPath === $base)
 {
